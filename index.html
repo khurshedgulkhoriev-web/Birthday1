@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>С днём рождения!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-envelope: #b794f4;
+      --bg-light: #f6f7fb;
+      --purple-btn: #4a2c6d;
+      --purple-btn-hover: #381f54;
+      --ink: #222028;
+      --muted: #7a7685;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #141218;
+      color: var(--ink);
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-light);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 24px 32px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ЭКРАН 1: КОНВЕРТ */
+    #screenEnvelope {
+      background: radial-gradient(circle at 50% 35%, #d6b8ff 0%, #9f7aea 100%);
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .envelope-card {
+      width: 100%;
+      max-width: 350px;
+      aspect-ratio: 1.55 / 1;
+      background: #eef2f6;
+      border-radius: 12px;
+      position: relative;
+      box-shadow: 0 20px 40px rgba(34, 18, 66, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .envelope-card.open-anim {
+      transform: scale(1.35);
+      opacity: 0;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: #dfe5ec;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .seal-badge {
+      position: relative;
+      z-index: 2;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #4b5058, #23262b);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    /* ЭКРАН 2: ТОРТ И СВЕЧИ */
+    #screenCake {
+      background: #ffffff;
+      text-align: center;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .lock-icon {
+      font-size: 28px;
+      color: #8b8696;
+    }
+
+    .cake-heading {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .cake-visual {
+      width: 240px;
+      height: 155px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .candles-row {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 4px;
+      z-index: 2;
+    }
+
+    .candle {
+      width: 12px;
+      height: 36px;
+      border-radius: 4px;
+      background: repeating-linear-gradient(
+        45deg,
+        #fff3b0,
+        #fff3b0 5px,
+        #ff9f1c 5px,
+        #ff9f1c 10px
+      );
+      position: relative;
+      cursor: pointer;
+    }
+
+    .flame {
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: radial-gradient(circle at 50% 70%, #fff700, #ff7b00);
+      position: absolute;
+      top: -19px;
+      left: 0;
+      transform-origin: bottom center;
+      animation: flicker 0.45s infinite alternate;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .candle.blown .flame {
+      opacity: 0;
+      transform: scale(0.2);
+      animation: none;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-3deg); }
+      100% { transform: scale(1.08) rotate(3deg); }
+    }
+
+    .cake-tier-top {
+      width: 180px;
+      height: 42px;
+      background: #fff8e7;
+      border-radius: 12px 12px 6px 6px;
+      border: 2px solid #e6d5b8;
+    }
+
+    .cake-tier-bottom {
+      width: 215px;
+      height: 54px;
+      background: #f5e6c8;
+      border-radius: 8px 8px 14px 14px;
+      border: 2px solid #e0cba6;
+      margin-top: -2px;
+    }
+
+    .candles-left-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .primary-btn {
+      width: 100%;
+      max-width: 330px;
+      margin: 0 auto;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 14px;
+      background: var(--purple-btn);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(74, 44, 109, 0.25);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--purple-btn-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-hint {
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* ЭКРАН 3: РУКОПИСНОЕ ПОЗДРАВЛЕНИЕ */
+    #screenLetter {
+      background: #ffffff;
+      justify-content: space-between;
+    }
+
+    .handwritten-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px 8px;
+      font-family: 'Caveat', cursive;
+      font-size: 36px;
+      line-height: 1.32;
+      color: #2c2933;
+    }
+
+    .type-line {
+      min-height: 46px;
+      margin-bottom: 8px;
+    }
+
+    /* ЭКРАН 4: КОРОБКИ С ПОДАРКОМ */
+    #screenBoxes {
+      background: #ffffff;
+      text-align: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .boxes-title {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .boxes-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .boxes-row {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 8px 0;
+    }
+
+    .gift-box-btn {
+      width: 88px;
+      height: 88px;
+      border: none;
+      background: #f3effa;
+      border-radius: 18px;
+      font-size: 44px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, background 0.25s ease;
+      box-shadow: 0 6px 16px rgba(74, 44, 109, 0.12);
+    }
+
+    .gift-box-btn:hover {
+      transform: translateY(-4px);
+    }
+
+    .gift-box-btn.selected {
+      transform: scale(1.12);
+      background: #e3d7f7;
+    }
+
+    .prize-banner {
+      min-height: 52px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #7c3aed, #db2777);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      max-width: 330px;
+      margin: 0 auto;
+    }
+
+    .prize-banner.visible {
+      display: flex;
+    }
+
+    /* ЭКРАН 5: ВИДЕО-ПОЗДРАВЛЕНИЕ */
+    #screenVideo {
+      background: #ffffff;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .player-card {
+      background: #141416;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .player-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      color: #f3f4f6;
+      font-size: 12px;
+      background: #1e1e24;
+    }
+
+    .yt-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: none;
+      display: block;
+      background: #000000;
+    }
+
+    .video-fallback-note {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .video-fallback-note a {
+      color: var(--purple-btn);
+      font-weight: 600;
+    }
+
+    /* КОНФЕТТИ */
+    .confetti-piece {
+      position: fixed;
+      top: -14px;
+      width: 10px;
+      height: 14px;
+      z-index: 99;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105dvh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- ЭКРАН 1: КОНВЕРТ -->
+    <section class="screen active" id="screenEnvelope" aria-label="Открыть конверт">
+      <div class="envelope-card" id="envelopeCard">
+        <div class="envelope-flap"></div>
+        <div class="seal-badge">OPEN</div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: ТОРТ И СВЕЧИ -->
+    <section class="screen" id="screenCake">
+      <div>
+        <div class="lock-icon">🔓</div>
+        <h1 class="cake-heading">Загадай желание и задуй свечи</h1>
+      </div>
+
+      <div class="cake-visual" id="cakeVisual">
+        <div class="candles-row" id="candlesRow">
+          <div class="candle" data-index="0"><div class="flame"></div></div>
+          <div class="candle" data-index="1"><div class="flame"></div></div>
+          <div class="candle" data-index="2"><div class="flame"></div></div>
+          <div class="candle" data-index="3"><div class="flame"></div></div>
+          <div class="candle" data-index="4"><div class="flame"></div></div>
+        </div>
+        <div class="cake-tier-top"></div>
+        <div class="cake-tier-bottom"></div>
+      </div>
+
+      <div>
+        <div class="candles-left-label" id="candlesLeftText">осталось свечек: 5</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+        <button type="button" class="primary-btn" id="micBlowBtn">Дунуть в микрофон</button>
+        <span class="secondary-hint" id="tapBlowHint">Или нажми на свечи / сюда, чтобы задуть</span>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: РУКОПИСНОЕ ПОЗДРАВЛЕНИЕ -->
+    <section class="screen" id="screenLetter">
+      <div class="handwritten-box">
+        <div class="type-line" id="line1"></div>
+        <div class="type-line" id="line2"></div>
+        <div class="type-line" id="line3"></div>
+      </div>
+      <button type="button" class="primary-btn" id="toBoxesBtn">Далее</button>
+    </section>
+
+    <!-- ЭКРАН 4: ВЫБОР КОРОБКИ -->
+    <section class="screen" id="screenBoxes">
+      <div>
+        <h2 class="boxes-title">Выберите коробку</h2>
+        <p class="boxes-sub">Нажми на любую</p>
+      </div>
+
+      <div class="boxes-row">
+        <button type="button" class="gift-box-btn" data-box="0">🎁</button>
+        <button type="button" class="gift-box-btn" data-box="1">🎁</button>
+        <button type="button" class="gift-box-btn" data-box="2">🎁</button>
+      </div>
+
+      <div class="prize-banner" id="prizeBanner">Кола 🍼</div>
+
+      <button type="button" class="primary-btn" id="toVideoBtn">Далее</button>
+    </section>
+
+    <!-- ЭКРАН 5: ВИДЕО-ПОЗДРАВЛЕНИЕ -->
+    <section class="screen" id="screenVideo">
+      <div class="player-card" id="playerCard">
+        <div class="player-top">
+          <span>Поздравление с Днём Рождения — Мадагаскар</span>
+        </div>
+        <iframe
+          class="yt-frame"
+          id="greetingIframe"
+          src="https://www.youtube.com/embed/T6BDKtvGK_Y?rel=0"
+          title="Поздравление с Днём Рождения - Мадагаскар для ВП"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <p class="video-fallback-note">
+        Если видео не открылось в плеере, перейдите по ссылке:
+        <a href="http://www.youtube.com/watch?v=T6BDKtvGK_Y" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const screens = {
+      envelope: document.getElementById("screenEnvelope"),
+      cake: document.getElementById("screenCake"),
+      letter: document.getElementById("screenLetter"),
+      boxes: document.getElementById("screenBoxes"),
+      video: document.getElementById("screenVideo")
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    // 1. Открытие конверта
+    const envelopeCard = document.getElementById("envelopeCard");
+    document.getElementById("screenEnvelope").addEventListener("click", () => {
+      envelopeCard.classList.add("open-anim");
+      setTimeout(() => showScreen("cake"), 420);
+    });
+
+    // 2. Свечи и микрофон
+    const candles = Array.from(document.querySelectorAll(".candle"));
+    const candlesLeftText = document.getElementById("candlesLeftText");
+    let blownCount = 0;
+    let letterStarted = false;
+
+    function updateCandlesUI() {
+      const left = Math.max(0, candles.length - blownCount);
+      candlesLeftText.textContent = `осталось свечек: ${left}`;
+      if (left === 0 && !letterStarted) {
+        letterStarted = true;
+        setTimeout(() => {
+          showScreen("letter");
+          startHandwriting();
+        }, 650);
+      }
+    }
+
+    function blowNextCandle() {
+      const next = candles.find((c) => !c.classList.contains("blown"));
+      if (!next) return;
+      next.classList.add("blown");
+      blownCount += 1;
+      updateCandlesUI();
+    }
+
+    candles.forEach((candle) => {
+      candle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!candle.classList.contains("blown")) {
+          candle.classList.add("blown");
+          blownCount += 1;
+          updateCandlesUI();
+        }
+      });
+    });
+
+    document.getElementById("tapBlowHint").addEventListener("click", blowNextCandle);
+
+    document.getElementById("micBlowBtn").addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        blowNextCandle();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        const checkInterval = setInterval(() => {
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          if (avg > 45) {
+            blowNextCandle();
+          }
+          if (blownCount >= candles.length) {
+            clearInterval(checkInterval);
+            stream.getTracks().forEach((t) => t.stop());
+            audioCtx.close();
+          }
+        }, 140);
+      } catch {
+        blowNextCandle();
+      }
+    });
+
+    // 3. Рукописный текст
+    const letterLines = [
+      "С днём рождения!",
+      "Загадай желание, оно сбудется.",
+      "Подарок ждёт 💗"
+    ];
+
+    function typeText(el, text, speed, done) {
+      el.textContent = "";
+      let i = 0;
+      const timer = setInterval(() => {
+        el.textContent += text[i];
+        i += 1;
+        if (i >= text.length) {
+          clearInterval(timer);
+          if (done) done();
+        }
+      }, speed);
+    }
+
+    function startHandwriting() {
+      const l1 = document.getElementById("line1");
+      const l2 = document.getElementById("line2");
+      const l3 = document.getElementById("line3");
+      typeText(l1, letterLines[0], 65, () => {
+        typeText(l2, letterLines[1], 55, () => {
+          typeText(l3, letterLines[2], 65);
+        });
+      });
+    }
+
+    document.getElementById("toBoxesBtn").addEventListener("click", () => {
+      showScreen("boxes");
+    });
+
+    // 4. Три коробки с призами: 1) кола, 2) шапалоқ, 3) шата
+    const prizes = [
+      "кола🍼",
+      "шапалоқ🤚",
+      "шата🦵🏻"
+    ];
+    const prizeBanner = document.getElementById("prizeBanner");
+
+    function launchConfetti() {
+      const colors = ["#ff4d6d", "#ffb703", "#3a86ff", "#8338ec", "#06d6a0"];
+      for (let i = 0; i < 45; i += 1) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
+        piece.style.animationDelay = `${Math.random() * 0.35}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3500);
+      }
+    }
+
+    document.querySelectorAll(".gift-box-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".gift-box-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        btn.textContent = "🎉";
+        const idx = Number(btn.dataset.box) || 0;
+        prizeBanner.textContent = prizes[idx];
+        prizeBanner.classList.add("visible");
+        launchConfetti();
+      });
+    });
+
+    document.getElementById("toVideoBtn").addEventListener("click", () => {
+      showScreen("video");
+    });
+  </script>
+</body>
+</html>
